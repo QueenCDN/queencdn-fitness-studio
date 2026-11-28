@@ -1,0 +1,43 @@
+---
+/** Trainer portrait card for light (Bone) sections. */
+import { Picture } from 'astro:assets';
+import type { Trainer } from '../../data/trainers';
+import { getClass } from '../../data/classes';
+
+interface Props {
+  trainer: Trainer;
+  class?: string;
+  showClasses?: boolean;
+}
+
+const { trainer: t, class: className = '', showClasses = true } = Astro.props;
+---
+
+<article class:list={['group', className]}>
+  <div class="relative overflow-hidden bg-ink/5">
+    <Picture
+      src={t.photo}
+      alt={t.photoAlt}
+      widths={[320, 480, 640]}
+      sizes="(min-width: 1024px) 20vw, 50vw"
+      formats={['avif', 'webp']}
+      quality={65}
+      class="aspect-[3/4] w-full object-cover grayscale-[15%] transition-[filter,transform] duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
+      style={t.focus ? `object-position:${t.focus}` : undefined}
+    />
+    <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" aria-hidden="true"></span>
+  </div>
+  <h3 class="mt-4 text-[2rem] leading-none text-ink">{t.name}</h3>
+  <p class="mt-1 text-sm text-ink-muted">{t.specialization}</p>
+  {
+    showClasses && (
+      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label={`${t.name} leads`}>
+        {t.classes.map((c) => (
+          <li class="border border-line-dark px-2.5 py-1 text-[0.6875rem] font-semibold tracking-[0.12em] text-ink uppercase">
+            {getClass(c).name}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>

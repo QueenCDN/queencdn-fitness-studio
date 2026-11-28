@@ -1,0 +1,35 @@
+---
+/**
+ * Pulse Studio logo: orange square "P" mark cut by a heartbeat line + wordmark.
+ */
+import { site } from '../../config/site';
+
+interface Props {
+  class?: string;
+  /** Mark size in px */
+  size?: number;
+  href?: string | null;
+}
+
+const { class: className = '', size = 34, href = '/' } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  href={href ?? undefined}
+  class:list={['group inline-flex items-center gap-2.5 font-heading text-[1.75rem] leading-none tracking-[0.04em] text-fg', className]}
+  aria-label={href ? `${site.name} — home` : undefined}
+>
+  <svg width={size} height={size} viewBox="0 0 34 34" aria-hidden="true" class="shrink-0">
+    <rect width="34" height="34" class="fill-accent" />
+    <path d="M11 27V7h8a6 6 0 0 1 0 12h-8" fill="none" class="stroke-bg" stroke-width="3.2" />
+    <path
+      d="M2 19h7l2-4 3 8 3-6h15"
+      fill="none"
+      class="stroke-bg"
+      stroke-width="2.4"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span class="whitespace-nowrap pt-0.5">Pulse Studio</span>
+</Tag>

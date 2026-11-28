@@ -1,0 +1,21 @@
+---
+/** 404: giant number with a flat line that spikes once — "missed the rep". */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { notFoundPage as p } from '../data/pages';
+---
+
+<BaseLayout title="Page Not Found" description="This page does not exist at Pulse Studio Lisbon. Head back to the home page, check the weekly class schedule or book your free first class with a coach." noindex>
+  <section class="container-site flex min-h-[70vh] flex-col justify-center py-16 lg:py-24">
+    <div class="numeric text-[clamp(9rem,34vw,22rem)] leading-[0.8] text-surface select-none before:content-[attr(data-word)]" data-word="404" aria-hidden="true"></div>
+    <svg class="pulse-draw -mt-6 block h-14 w-full text-accent lg:-mt-12 lg:h-20" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 50h900l14-36 18 60 16-44 12 20h240" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+    </svg>
+    <h1 class="mt-8 text-[clamp(3.5rem,8vw,6.5rem)] leading-[0.88]">{p.title}</h1>
+    <p class="mt-4 max-w-md leading-relaxed text-muted">{p.text}</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <Button href="/" arrow>{p.home}</Button>
+      <Button href="/schedule" variant="ghost">{p.schedule}</Button>
+    </div>
+  </section>
+</BaseLayout>

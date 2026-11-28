@@ -1,0 +1,28 @@
+---
+/** Coaches on a light Bone section: five portraits in a staggered row. */
+import { UserRound } from '@lucide/astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import TrainerCard from '../../ui/TrainerCard.astro';
+import { trainers } from '../../../data/trainers';
+import { home } from '../../../data/pages';
+
+const c = home.trainers;
+---
+
+<section class="section-y bg-bone text-ink" aria-labelledby="coaches-title">
+  <div class="container-site">
+    <SectionHeading id="coaches-title" tone="light" eyebrow={c.eyebrow} title={c.title} intro={c.intro} link={{ label: c.link, href: '/trainers' }}>
+      <UserRound slot="icon" aria-hidden="true" />
+    </SectionHeading>
+
+    <ul class="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:mt-16 lg:grid-cols-5 lg:gap-6">
+      {
+        trainers.map((t, i) => (
+          <li class:list={['col-span-1', i === 0 && 'col-span-2 md:col-span-1', i % 2 === 1 && 'lg:mt-16']} data-reveal style={`--reveal-delay:${i * 80}ms`}>
+            <TrainerCard trainer={t} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

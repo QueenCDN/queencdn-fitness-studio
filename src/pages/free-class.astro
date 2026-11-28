@@ -1,0 +1,111 @@
+---
+/** Free first class: intro, three steps, photo and a Netlify form with an in-page success state. */
+import { Picture } from 'astro:assets';
+import { Gift, Send, MessageCircle, Dumbbell, CircleCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PulseLine from '../components/ui/PulseLine.astro';
+import Button from '../components/ui/Button.astro';
+import NetlifyForm from '../components/forms/NetlifyForm.astro';
+import { classes } from '../data/classes';
+import { days } from '../data/schedule';
+import { freeClassPage as p } from '../data/pages';
+import photo from '../assets/photos/class-boxing.jpg';
+import { breadcrumbSchema } from '../lib/schema';
+
+const schema = [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Free class', path: '/free-class' }])];
+const icons = { send: Send, 'message-circle': MessageCircle, dumbbell: Dumbbell } as const;
+---
+
+<BaseLayout
+  title="Book Your Free First Class"
+  description="Try Pulse Studio in Lisbon for free: pick boxing, strength, HIIT, yoga, mobility or conditioning and your preferred day. A coach confirms on WhatsApp."
+  schema={schema}
+>
+  <section class="relative overflow-hidden">
+    <div class="container-site grid gap-12 py-14 lg:grid-cols-[1fr_minmax(0,32rem)] lg:gap-16 lg:py-24">
+      <div>
+        <p class="label flex items-center gap-2.5 text-muted"><Gift size={14} class="text-accent" aria-hidden="true" />{p.eyebrow}</p>
+        <h1 class="mt-5 text-[clamp(3.75rem,9vw,8rem)] leading-[0.86]">{p.title}</h1>
+        <PulseLine draw class="mt-5 mb-6 h-9 w-full max-w-md" />
+        <p class="max-w-lg text-base leading-relaxed text-fg/85 lg:text-lg">{p.intro}</p>
+
+        <ol class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-3">
+          {
+            p.steps.map((s) => {
+              const Icon = icons[s.icon as keyof typeof icons];
+              return (
+                <li class="bg-bg p-5">
+                  <Icon size={22} class="text-accent" aria-hidden="true" />
+                  <h2 class="mt-4 font-heading text-[1.75rem] leading-none uppercase">{s.title}</h2>
+                  <p class="mt-2 text-sm text-muted">{s.text}</p>
+                </li>
+              );
+            })
+          }
+        </ol>
+
+        <Picture
+          src={photo}
+          alt="Boxer throwing a straight punch in a dark studio"
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          formats={['avif', 'webp']}
+          quality={60}
+          class="mt-10 hidden aspect-[16/8] w-full object-cover object-[50%_35%] [clip-path:polygon(0_0,100%_0,100%_86%,0_100%)] lg:block"
+        />
+      </div>
+
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <div class="border-t-[3px] border-accent bg-surface p-6 sm:p-8">
+          <NetlifyForm name="free-class" ajax success="free-class-success" class="grid gap-5">
+            <div>
+              <label for="fc-name" class="label text-muted">{p.form.name}</label>
+              <input id="fc-name" name="name" type="text" required autocomplete="name" class="field mt-2" />
+            </div>
+            <div>
+              <label for="fc-phone" class="label text-muted">{p.form.phone}</label>
+              <input id="fc-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+351 9__ ___ ___" class="field mt-2" />
+            </div>
+            <div>
+              <label for="fc-class" class="label text-muted">{p.form.classType}</label>
+              <select id="fc-class" name="class" required class="field mt-2">
+                <option value="">Choose a class</option>
+                {classes.map((c) => <option value={c.name}>{c.name} · {c.duration} min</option>)}
+                <option value="Not sure yet">Not sure yet — help me pick</option>
+              </select>
+            </div>
+            <div>
+              <label for="fc-day" class="label text-muted">{p.form.day}</label>
+              <select id="fc-day" name="day" required class="field mt-2">
+                <option value="">Choose a day</option>
+                {days.map((d) => <option value={d.long}>{d.long}</option>)}
+              </select>
+            </div>
+            <p class="text-sm text-fg" role="alert" data-form-error hidden>Something went wrong. Please try again or message us on WhatsApp.</p>
+            <Button type="submit" arrow class="w-full">{p.form.submit}</Button>
+            <p class="text-xs leading-relaxed text-muted">{p.form.privacy}</p>
+          </NetlifyForm>
+
+          <div id="free-class-success" tabindex="-1" hidden>
+            <CircleCheck size={44} class="text-accent" aria-hidden="true" />
+            <p class="mt-5 font-heading text-6xl leading-[0.9] uppercase">{p.success.title}</p>
+            <p class="mt-4 leading-relaxed text-muted">{p.success.text}</p>
+            <Button href="/schedule" variant="ghost" arrow class="mt-8">{p.success.back}</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { enhanceForms } from '../scripts/netlify-form';
+  // Pre-select a class from ?class=boxing
+  const cls = new URLSearchParams(location.search).get('class');
+  const select = document.getElementById('fc-class') as HTMLSelectElement | null;
+  if (cls && select) {
+    const opt = [...select.options].find((o) => o.value.toLowerCase().startsWith(cls.toLowerCase()));
+    if (opt) select.value = opt.value;
+  }
+  enhanceForms();
+</script>

@@ -1,0 +1,42 @@
+---
+/** Photo tile for a class type: name, tagline, duration and intensity over a dark gradient. */
+import { Picture } from 'astro:assets';
+import IntensityBars from './IntensityBars.astro';
+import type { ClassType } from '../../data/classes';
+
+interface Props {
+  item: ClassType;
+  size?: 'lg' | 'md';
+  href?: string;
+  class?: string;
+  sizes?: string;
+}
+
+const { item, size = 'md', href = `/classes#${item.slug}`, class: className = '', sizes = '(min-width: 1024px) 30vw, 100vw' } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['group relative block overflow-hidden bg-surface', className]}
+>
+  <Picture
+    src={item.image}
+    alt={item.imageAlt}
+    widths={size === 'lg' ? [480, 800, 1100] : [400, 640, 800]}
+    sizes={sizes}
+    formats={['avif', 'webp']}
+    quality={60}
+    class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+  />
+  <span class="absolute inset-0 bg-linear-to-t from-bg/95 via-bg/30 to-transparent" aria-hidden="true"></span>
+  <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" aria-hidden="true"></span>
+  <span class="relative flex h-full items-end justify-between gap-4 p-5 lg:p-6">
+    <span>
+      <span class:list={['block font-heading leading-[0.9] uppercase', size === 'lg' ? 'text-6xl lg:text-[5.25rem]' : 'text-5xl']}>
+        {item.name}
+      </span>
+      <span class="mt-2 block text-sm text-muted">{item.tagline} · {item.duration} min</span>
+    </span>
+    <IntensityBars level={item.intensity} class="shrink-0" />
+  </span>
+</a>

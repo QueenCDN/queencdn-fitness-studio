@@ -1,0 +1,32 @@
+---
+/** Asymmetric photo grid of all six classes: boxing large on the left. */
+import { Dumbbell } from '@lucide/astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import ClassCard from '../../ui/ClassCard.astro';
+import { classes } from '../../../data/classes';
+import { home } from '../../../data/pages';
+
+const [lead, ...rest] = classes;
+const c = home.classes;
+---
+
+<section class="section-y" aria-labelledby="classes-title">
+  <div class="container-site">
+    <SectionHeading id="classes-title" eyebrow={c.eyebrow} title={c.title} intro={c.intro} link={{ label: c.link, href: '/classes' }}>
+      <Dumbbell slot="icon" aria-hidden="true" />
+    </SectionHeading>
+
+    <div class="mt-12 grid gap-1 sm:grid-cols-2 lg:mt-16 lg:grid-cols-[1.35fr_1fr_1fr] lg:grid-rows-[19rem_19rem_16rem]">
+      <ClassCard item={lead} size="lg" class="h-[22rem] sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:h-auto" sizes="(min-width: 1024px) 42vw, 100vw" />
+      {
+        rest.map((item, i) => (
+          <ClassCard
+            item={item}
+            class:list={['h-60 sm:h-72 lg:h-auto', i === 4 && 'sm:col-span-2 lg:col-span-3']}
+            sizes={i === 4 ? '100vw' : '(min-width: 1024px) 30vw, 50vw'}
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>

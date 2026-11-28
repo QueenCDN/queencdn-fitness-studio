@@ -1,0 +1,22 @@
+---
+/** Intensity meter: 5 rising bars, the first `level` filled in Pulse orange. */
+interface Props {
+  level: number;
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const { level, tone = 'dark', class: className = '' } = Astro.props;
+const heights = [9, 12, 15, 18, 22];
+---
+
+<span class:list={['inline-flex h-[22px] items-end gap-[3px]', className]} role="img" aria-label={`Intensity ${level} of 5`}>
+  {
+    heights.map((h, i) => (
+      <span
+        class:list={['w-1.5', i < level ? 'bg-accent' : tone === 'dark' ? 'bg-fg/20' : 'bg-ink/20']}
+        style={`height:${h}px`}
+      />
+    ))
+  }
+</span>

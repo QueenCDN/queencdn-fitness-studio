@@ -1,0 +1,18 @@
+---
+/** Fallback success page for forms sent without JavaScript. */
+import { CircleCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import PulseLine from '../components/ui/PulseLine.astro';
+import { thanksPage as p } from '../data/pages';
+---
+
+<BaseLayout title="Request Received" description="Thanks for your request to Pulse Studio in Bairro Alto, Lisbon. A coach will confirm your class and time on WhatsApp within the hour. See you on the floor." noindex>
+  <section class="container-site flex min-h-[65vh] flex-col justify-center py-16 lg:py-24">
+    <CircleCheck size={48} class="text-accent" aria-hidden="true" />
+    <h1 class="mt-6 text-[clamp(4rem,11vw,9rem)] leading-[0.85]">{p.title}</h1>
+    <PulseLine draw class="mt-5 mb-6 h-10 w-full max-w-md" />
+    <p class="max-w-md leading-relaxed text-muted">{p.text}</p>
+    <Button href="/schedule" arrow class="mt-8 self-start">{p.back}</Button>
+  </section>
+</BaseLayout>

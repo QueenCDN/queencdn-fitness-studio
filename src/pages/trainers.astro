@@ -1,0 +1,120 @@
+---
+/** Coaches on Bone: head coach as a wide feature, the other four as portrait + bio rows. */
+import { Picture } from 'astro:assets';
+import { UserRound, Award, CalendarDays, ArrowRight } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import { trainers } from '../data/trainers';
+import { getClass } from '../data/classes';
+import { sessions } from '../data/schedule';
+import { trainersPage as p } from '../data/pages';
+import { breadcrumbSchema } from '../lib/schema';
+import { site } from '../config/site';
+
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Trainers', path: '/trainers' }]),
+  ...trainers.map((t) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: t.name,
+    jobTitle: `${t.specialization} coach`,
+    worksFor: { '@id': `${site.url}/#business` },
+  })),
+];
+const weekly = (slug: string) => sessions.filter((s) => s.trainer === slug).length;
+---
+
+<BaseLayout
+  title="Coaches"
+  description="Meet the five Pulse Studio coaches in Lisbon: a boxer, a sprinter, a powerlifter, a yoga teacher and a former firefighter. Bios, classes and certifications."
+  schema={schema}
+>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} intro={p.intro}>
+    <UserRound slot="icon" />
+  </PageHeader>
+
+  <section class="section-y bg-bone text-ink" aria-label="Coach profiles">
+    <div class="container-site grid gap-x-10 gap-y-16 lg:grid-cols-2 lg:gap-y-24">
+      {
+        trainers.map((t, i) => (
+          <article
+            id={t.slug}
+            class:list={['scroll-mt-24 grid gap-6 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] sm:gap-8', i === 0 && 'lg:col-span-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14', i > 0 && i % 2 === 0 && 'lg:mt-20']}
+            aria-labelledby={`${t.slug}-name`}
+            data-reveal
+          >
+            <div class="relative self-start overflow-hidden bg-ink/5">
+              <Picture
+                src={t.photo}
+                alt={t.photoAlt}
+                widths={i === 0 ? [480, 720, 960] : [360, 560, 720]}
+                sizes={i === 0 ? '(min-width: 1024px) 38vw, (min-width: 640px) 45vw, 100vw' : '(min-width: 1024px) 20vw, (min-width: 640px) 45vw, 100vw'}
+                formats={['avif', 'webp']}
+                quality={65}
+                class="aspect-[4/5] w-full object-cover"
+                style={t.focus ? `object-position:${t.focus}` : undefined}
+              />
+              <span class="absolute inset-x-0 bottom-0 h-1 bg-accent" aria-hidden="true" />
+            </div>
+
+            <div class:list={['flex flex-col', i === 0 && 'lg:justify-center']}>
+              <p class="label text-ink-muted">{t.role}</p>
+              <h2 id={`${t.slug}-name`} class:list={['mt-3 leading-[0.88]', i === 0 ? 'text-[clamp(3.5rem,7vw,6.5rem)]' : 'text-[clamp(2.75rem,5vw,4rem)]']}>
+                {t.name}
+              </h2>
+              <p class="mt-2 font-semibold">{t.specialization}</p>
+              {i === 0 && <p class="mt-6 max-w-lg font-heading text-4xl leading-[0.98] uppercase lg:text-5xl">“{t.quote}”</p>}
+              <p class="mt-5 max-w-xl leading-relaxed text-ink-muted">{t.bio}</p>
+              {i > 0 && <p class="mt-4 font-heading text-2xl leading-none uppercase">“{t.quote}”</p>}
+
+              <dl class="mt-6 grid grid-cols-2 border-y border-line-dark text-sm">
+                <div class="py-3 pr-3">
+                  <dt class="text-ink-muted">Coaching</dt>
+                  <dd class="numeric text-3xl leading-none">{t.years} {p.labels.years.split(' ')[0]}</dd>
+                </div>
+                <div class="border-l border-line-dark py-3 pl-4">
+                  <dt class="text-ink-muted">On the schedule</dt>
+                  <dd class="numeric text-3xl leading-none">{weekly(t.slug)} / week</dd>
+                </div>
+              </dl>
+
+              <div class="mt-5">
+                <h3 class="label font-body text-ink-muted">{p.labels.classes}</h3>
+                <ul class="mt-2 flex flex-wrap gap-1.5">
+                  {t.classes.map((c) => (
+                    <li>
+                      <a href={`/classes#${c}`} class="inline-flex min-h-9 items-center border border-line-dark px-3 text-[0.6875rem] font-semibold tracking-[0.12em] uppercase transition-colors hover:bg-ink hover:text-fg">
+                        {getClass(c).name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="mt-5">
+                <h3 class="label flex items-center gap-2 font-body text-ink-muted">
+                  <Award size={14} aria-hidden="true" />{p.labels.certs}
+                </h3>
+                <ul class="mt-2 space-y-1 text-sm">
+                  {t.certifications.map((c) => <li>{c}</li>)}
+                </ul>
+              </div>
+
+              <a
+                href={`/schedule?trainer=${t.slug}`}
+                class="group/l mt-7 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold tracking-[0.08em] uppercase underline-offset-4 hover:underline"
+              >
+                <CalendarDays size={16} aria-hidden="true" />
+                Train with {t.name.split(' ')[0]}
+                <ArrowRight size={16} class="transition-transform group-hover/l:translate-x-1" aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

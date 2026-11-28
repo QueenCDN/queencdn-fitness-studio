@@ -1,0 +1,42 @@
+---
+/**
+ * Social and messenger links as square monogram tiles (no brand logos — demo site).
+ */
+import { site } from '../../config/site';
+
+interface Props {
+  class?: string;
+  tone?: 'dark' | 'light';
+}
+
+const { class: className = '', tone = 'dark' } = Astro.props;
+
+const links = [
+  { label: 'Instagram', short: 'IG', href: site.social.instagram },
+  { label: 'Facebook', short: 'FB', href: site.social.facebook },
+  { label: 'YouTube', short: 'YT', href: site.social.youtube },
+  { label: 'WhatsApp', short: 'WA', href: site.social.whatsapp },
+];
+---
+
+<ul class:list={['flex gap-2', className]}>
+  {
+    links.map((l) => (
+      <li>
+        <a
+          href={l.href}
+          {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+          class:list={[
+            'grid size-11 place-items-center border font-body text-xs font-bold tracking-[0.08em] transition-colors duration-200',
+            tone === 'dark'
+              ? 'border-line text-fg hover:border-accent hover:bg-accent hover:text-bg'
+              : 'border-line-dark text-ink hover:border-ink hover:bg-ink hover:text-fg',
+          ]}
+        >
+          <span aria-hidden="true">{l.short}</span>
+          <span class="sr-only">{l.label}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

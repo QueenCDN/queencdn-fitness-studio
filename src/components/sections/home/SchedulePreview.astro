@@ -1,0 +1,93 @@
+---
+/**
+ * "The board": day tabs for the week, each showing that day's classes as board cells.
+ * Server renders all days; JS switches tabs and opens today's day on load.
+ */
+import { CalendarDays } from '@lucide/astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import SessionCard from '../../ui/SessionCard.astro';
+import { days, sessionsByDay } from '../../../data/schedule';
+import { home } from '../../../data/pages';
+
+const c = home.schedule;
+---
+
+<section class="section-y border-t border-line" aria-labelledby="board-title">
+  <div class="container-site">
+    <SectionHeading id="board-title" eyebrow={c.eyebrow} title={c.title} intro={c.intro} link={{ label: c.link, href: '/schedule' }}>
+      <CalendarDays slot="icon" aria-hidden="true" />
+    </SectionHeading>
+
+    <div class="mt-12 lg:mt-16" data-tabs>
+      <div role="tablist" aria-label="Day of the week" class="-mx-5 flex overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0">
+        {
+          days.map((d, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${d.key}`}
+              aria-controls={`panel-${d.key}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-day={d.key}
+              class="min-h-12 shrink-0 border-b-[3px] border-line px-4 font-heading text-[1.75rem] leading-none text-muted uppercase transition-colors hover:text-fg aria-selected:border-accent aria-selected:text-fg md:flex-1 md:text-left lg:text-[2rem]"
+            >
+              <span class="md:hidden">{d.short}</span>
+              <span class="hidden md:inline">{d.long}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        days.map((d, i) => (
+          <div
+            role="tabpanel"
+            id={`panel-${d.key}`}
+            aria-labelledby={`tab-${d.key}`}
+            hidden={i !== 0}
+            class="mt-1 grid gap-1 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {sessionsByDay(d.key).map((s) => (
+              <SessionCard session={s} />
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+      });
+    });
+    // Open today's day (Lisbon time)
+    const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()).slice(0, 3).toLowerCase();
+    const today = tabs.find((t) => t.dataset.day === wd);
+    if (today) {
+      select(today);
+      // Scroll only the tab strip (never the page) so today's tab is visible on mobile
+      const strip = today.parentElement;
+      if (strip && matchMedia('(max-width: 47.99rem)').matches) {
+        requestAnimationFrame(() => (strip.scrollLeft = today.offsetLeft - strip.clientWidth / 2 + today.clientWidth / 2));
+      }
+    }
+  });
+</script>

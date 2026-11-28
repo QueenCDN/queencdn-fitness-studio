@@ -1,0 +1,105 @@
+---
+/** Plans strip, "what's included" comparison table and terms. */
+import { CreditCard, Check, Minus, ShieldCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import PlanCard from '../components/ui/PlanCard.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import { plans, planTerms, comparison, comparisonNote } from '../data/plans';
+import { membershipsPage as p } from '../data/pages';
+import { breadcrumbSchema, serviceSchema } from '../lib/schema';
+
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Memberships', path: '/memberships' }]),
+  ...plans.map((pl) => serviceSchema({ name: `${pl.name} membership`, description: pl.summary, price: pl.price })),
+];
+---
+
+<BaseLayout
+  title="Memberships & Prices"
+  description="Pulse Studio prices in Lisbon: drop-in class €18, 8 classes €119 a month or unlimited €169. No joining fee, no annual contract, freeze up to 30 days."
+  schema={schema}
+>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} intro={p.intro}>
+    <CreditCard slot="icon" />
+  </PageHeader>
+
+  <section class="section-y !pt-12 lg:!pt-16" aria-labelledby="plans-h">
+    <div class="container-site">
+      <h2 id="plans-h" class="sr-only">Plans</h2>
+      <div class="grid border border-line lg:grid-cols-3" data-reveal>
+        {plans.map((pl, i) => <PlanCard plan={pl} class:list={[i > 0 && 'border-t border-line lg:border-t-0 lg:border-l']} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-y border-t border-line" aria-labelledby="compare-title">
+    <div class="container-site grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div>
+        <h2 id="compare-title" class="text-[clamp(3rem,6vw,5rem)] leading-[0.88]">What’s included</h2>
+        <p class="mt-5 max-w-sm leading-relaxed text-muted">Same coaches, same classes, same 12-person cap on every plan. The difference is how often you come and the extras.</p>
+
+        <h3 class="label mt-12 font-body text-fg">{p.termsTitle}</h3>
+        <ul class="mt-4 space-y-3 text-sm">
+          {
+            planTerms.map((t) => (
+              <li class="flex gap-3">
+                <ShieldCheck size={16} class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                {t}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="min-w-0" data-reveal>
+        <div>
+          <table class="w-full border-collapse text-left text-xs sm:text-sm">
+            <caption class="sr-only">Comparison of Pulse Studio memberships</caption>
+            <thead>
+              <tr class="border-b border-line">
+                <th scope="col" class="py-4 pr-2 font-normal text-muted sm:pr-4">Feature</th>
+                {
+                  plans.map((pl) => (
+                    <th scope="col" class:list={['px-2 py-4 font-heading text-lg leading-none sm:px-3 sm:text-2xl font-normal uppercase', pl.highlight && 'bg-surface text-fg shadow-[inset_0_3px_0_var(--color-accent)]']}>
+                      {pl.name}
+                    </th>
+                  ))
+                }
+              </tr>
+            </thead>
+            <tbody>
+              {
+                comparison.map((row) => (
+                  <tr class="border-b border-line">
+                    <th scope="row" class="py-3.5 pr-2 font-normal text-fg/85 sm:pr-4">{row.label}</th>
+                    {row.values.map((v, i) => (
+                      <td class:list={['px-2 py-3.5 sm:px-3', plans[i].highlight && 'bg-surface']}>
+                        {v === true ? (
+                          <>
+                            <Check size={18} stroke-width={2.6} class="text-accent" aria-hidden="true" />
+                            <span class="sr-only">Included</span>
+                          </>
+                        ) : v === false ? (
+                          <>
+                            <Minus size={18} class="text-muted/60" aria-hidden="true" />
+                            <span class="sr-only">Not included</span>
+                          </>
+                        ) : (
+                          <span class="font-semibold">{v}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-xs text-muted">{comparisonNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

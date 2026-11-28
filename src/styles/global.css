@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+
+/*
+ * Pulse Studio design tokens (docs/design.md → Design Direction).
+ * Night base, Bone light sections, one accent: Pulse orange.
+ */
+@theme {
+  /* Dark base */
+  --color-bg: #0e0e0c; /* Night */
+  --color-surface: #1a1a17; /* Graphite: cards, schedule cells */
+  --color-fg: #f3f1ea; /* Chalk: text on dark */
+  --color-muted: #a3a196; /* Ash: secondary text on dark */
+  --color-line: rgb(243 241 234 / 0.12); /* hairlines on dark */
+
+  /* Light sections */
+  --color-bone: #ece9e0; /* Bone background */
+  --color-ink: #0e0e0c; /* text on Bone */
+  --color-ink-muted: #55534c; /* secondary text on Bone */
+  --color-line-dark: rgb(14 14 12 / 0.15); /* hairlines on Bone */
+
+  /* The one accent */
+  --color-accent: #ff4f1f; /* Pulse orange */
+  --color-primary: #ff4f1f;
+
+  --font-heading: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: 2px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 82.5rem; /* 1320px */
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Uppercase micro label: "CLASSES", "NEXT CLASS · TODAY" */
+@utility label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Times, prices and big numbers in Bebas with even figures */
+@utility numeric {
+  font-family: var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section rhythm: 64 / 96 / 128px */
+@utility section-y {
+  padding-block: 4rem;
+
+  @media (width >= 48rem) {
+    padding-block: 6rem;
+  }
+
+  @media (width >= 80rem) {
+    padding-block: 8rem;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Scroll reveal: only when JS is on, once (see BaseLayout) */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pulse line draws itself once */
+.pulse-draw path {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: pulse-draw 1.6s 0.3s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes pulse-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Class ticker */
+.ticker-track {
+  animation: ticker 40s linear infinite;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .pulse-draw path {
+    stroke-dashoffset: 0;
+  }
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* ---------- Forms ---------- */
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  transition: border-color 0.2s ease;
+
+  &::placeholder {
+    color: var(--color-muted);
+    opacity: 0.7;
+  }
+  &:hover {
+    border-color: rgb(243 241 234 / 0.35);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+select.field {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A3A196' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+
+dialog::backdrop {
+  background: rgb(14 14 12 / 0.8);
+}
+
+/* Skip layout/paint of off-screen sections until they are near the viewport */
+main > section:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

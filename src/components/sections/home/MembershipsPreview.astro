@@ -1,0 +1,33 @@
+---
+/** Three plans in one bordered strip; the middle one is highlighted. */
+import { CreditCard, ShieldCheck } from '@lucide/astro';
+import SectionHeading from '../../ui/SectionHeading.astro';
+import PlanCard from '../../ui/PlanCard.astro';
+import { plans, planTerms } from '../../../data/plans';
+import { home } from '../../../data/pages';
+
+const c = home.memberships;
+---
+
+<section class="section-y" aria-labelledby="plans-title">
+  <div class="container-site">
+    <SectionHeading id="plans-title" eyebrow={c.eyebrow} title={c.title} intro={c.intro} link={{ label: c.link, href: '/memberships' }}>
+      <CreditCard slot="icon" aria-hidden="true" />
+    </SectionHeading>
+
+    <div class="mt-12 grid border border-line lg:mt-16 lg:grid-cols-3" data-reveal>
+      {plans.map((p, i) => <PlanCard plan={p} class:list={[i > 0 && 'border-t border-line lg:border-t-0 lg:border-l']} />)}
+    </div>
+
+    <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted">
+      {
+        planTerms.slice(0, 3).map((t) => (
+          <li class="flex items-center gap-2">
+            <ShieldCheck size={15} class="text-accent" aria-hidden="true" />
+            {t}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

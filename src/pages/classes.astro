@@ -1,0 +1,127 @@
+---
+/** Class types: alternating photo/detail rows with intensity, duration, level, format and kit list. */
+import { Picture } from 'astro:assets';
+import { Dumbbell, Timer, Flame, Users, ListChecks, Backpack, ArrowRight } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import IntensityBars from '../components/ui/IntensityBars.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import { classes } from '../data/classes';
+import { trainers } from '../data/trainers';
+import { sessions } from '../data/schedule';
+import { classesPage as p } from '../data/pages';
+import groupImg from '../assets/photos/studio-floor.jpg';
+import { breadcrumbSchema, serviceSchema } from '../lib/schema';
+
+const schema = [
+  breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Classes', path: '/classes' }]),
+  ...classes.map((c) => serviceSchema({ name: `${c.name} class`, description: c.description, price: 18 })),
+];
+const perWeek = (slug: string) => sessions.filter((s) => s.class === slug).length;
+---
+
+<BaseLayout
+  title="Classes: Strength, HIIT, Boxing & Yoga"
+  description="Six small-group classes at Pulse Studio Lisbon: boxing, strength, HIIT, yoga flow, mobility and conditioning. Intensity, duration and what to bring for each."
+  schema={schema}
+>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} intro={p.intro} image={groupImg} imageAlt="Training floor of the studio with machines under linear lights" imagePosition="40% 50%">
+    <Dumbbell slot="icon" />
+    <nav aria-label="Jump to class" class="mt-8">
+      <ul class="flex flex-wrap gap-2">
+        {
+          classes.map((c) => (
+            <li>
+              <a href={`#${c.slug}`} class="inline-flex min-h-11 items-center border border-line px-4 text-xs font-semibold tracking-[0.08em] text-muted uppercase transition-colors hover:border-fg hover:text-fg">
+                {c.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="container-site">
+    {
+      classes.map((c, i) => (
+        <article id={c.slug} class="scroll-mt-24 border-b border-line py-14 last:border-0 lg:py-24" aria-labelledby={`${c.slug}-title`}>
+          <div class:list={['grid gap-8 lg:grid-cols-12 lg:gap-14', i % 2 === 1 && 'lg:[&>*:first-child]:order-2']}>
+            <div class="relative lg:col-span-6" data-reveal>
+              <Picture
+                src={c.image}
+                alt={c.imageAlt}
+                widths={[480, 800, 1100]}
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                formats={['avif', 'webp']}
+                quality={60}
+                class:list={[
+                  'aspect-[4/3] w-full object-cover lg:aspect-[5/6]',
+                  i % 2 === 0 ? '[clip-path:polygon(0_0,100%_0,100%_92%,0_100%)]' : '[clip-path:polygon(0_0,100%_0,100%_100%,0_92%)]',
+                ]}
+              />
+              <p class="numeric absolute top-4 left-4 bg-bg px-3 py-2 text-xl leading-none">{perWeek(c.slug)}× a week</p>
+            </div>
+
+            <div class="lg:col-span-6 lg:self-center" data-reveal>
+              <p class="label text-muted">{c.tagline}</p>
+              <h2 id={`${c.slug}-title`} class="mt-3 text-[clamp(3.5rem,8vw,6.5rem)] leading-[0.88]">
+                {c.name}
+              </h2>
+              <p class="mt-5 max-w-xl leading-relaxed text-fg/85">{c.description}</p>
+
+              <dl class="mt-8 grid grid-cols-2 border-y border-line sm:grid-cols-3">
+                <div class="py-4 pr-4">
+                  <dt class="label flex items-center gap-2 text-muted"><Flame size={14} class="text-accent" aria-hidden="true" />{p.labels.intensity}</dt>
+                  <dd class="mt-3"><IntensityBars level={c.intensity} /></dd>
+                </div>
+                <div class="border-l border-line py-4 pl-4">
+                  <dt class="label flex items-center gap-2 text-muted"><Timer size={14} class="text-accent" aria-hidden="true" />{p.labels.duration}</dt>
+                  <dd class="numeric mt-2 text-3xl leading-none">{c.duration} min</dd>
+                </div>
+                <div class="col-span-2 border-t border-line py-4 sm:col-span-1 sm:border-t-0 sm:border-l sm:pl-4">
+                  <dt class="label flex items-center gap-2 text-muted"><Users size={14} class="text-accent" aria-hidden="true" />{p.labels.level}</dt>
+                  <dd class="mt-2 text-sm">{c.level}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-8 grid gap-8 sm:grid-cols-2">
+                <div>
+                  <h3 class="label flex items-center gap-2 font-body text-fg"><ListChecks size={14} class="text-accent" aria-hidden="true" />{p.labels.format}</h3>
+                  <ul class="mt-3 space-y-2 text-sm text-muted">
+                    {c.format.map((f) => <li class="border-l-2 border-line pl-3">{f}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="label flex items-center gap-2 font-body text-fg"><Backpack size={14} class="text-accent" aria-hidden="true" />{p.labels.bring}</h3>
+                  <ul class="mt-3 space-y-2 text-sm text-muted">
+                    {c.whatToBring.map((f) => <li class="border-l-2 border-line pl-3">{f}</li>)}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+                <a
+                  href={`/schedule?class=${c.slug}`}
+                  class="group/l inline-flex min-h-12 items-center gap-2.5 bg-accent px-5 text-sm font-bold tracking-[0.08em] text-bg uppercase transition-colors hover:bg-fg"
+                >
+                  {p.cta}
+                  <ArrowRight size={16} class="transition-transform group-hover/l:translate-x-1" aria-hidden="true" />
+                </a>
+                <p class="text-sm text-muted">
+                  {p.labels.coaches}:{' '}
+                  {trainers
+                    .filter((t) => t.classes.includes(c.slug))
+                    .map((t) => t.name)
+                    .join(', ')}
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <CtaBand />
+</BaseLayout>

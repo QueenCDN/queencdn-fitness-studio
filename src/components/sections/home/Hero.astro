@@ -1,0 +1,128 @@
+---
+/**
+ * Home hero: giant headline over a diagonal-cut action photo, pulse line, CTAs, stats
+ * and a live "next class" card (server default, updated in the browser from the schedule).
+ */
+import { Picture } from 'astro:assets';
+import { Activity } from '@lucide/astro';
+import Button from '../../ui/Button.astro';
+import PulseLine from '../../ui/PulseLine.astro';
+import heroImg from '../../../assets/photos/hero-heavy-bag.jpg';
+import { home } from '../../../data/pages';
+import { sessions, spotsLabel } from '../../../data/schedule';
+import { classes } from '../../../data/classes';
+import { trainers } from '../../../data/trainers';
+import { freeClassCta } from '../../../config/navigation';
+
+const h = home.hero;
+const first = sessions.find((s) => s.day === 'mon' && s.start === '19:15') ?? sessions[0];
+const name = (slug: string) => classes.find((c) => c.slug === slug)?.name ?? slug;
+const coach = (slug: string) => trainers.find((t) => t.slug === slug)?.name ?? slug;
+
+// Minimal data for the client-side "next class" lookup
+const lite = sessions.map((s) => ({ d: s.day, t: s.start, c: name(s.class), r: coach(s.trainer), l: spotsLabel(s) }));
+---
+
+<section class="relative overflow-hidden" aria-labelledby="hero-title">
+  <!-- Photo: top on mobile, right side with a diagonal edge on desktop -->
+  <div class="absolute inset-x-0 top-0 h-[26rem] [clip-path:polygon(0_0,100%_0,100%_86%,0_100%)] lg:inset-y-0 lg:left-[30%] lg:h-auto lg:[clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)]">
+    <Picture
+      src={heroImg}
+      alt="Boxer in a hoodie working the heavy bag in a warm-lit gym"
+      widths={[640, 960, 1280, 1700]}
+      sizes="(min-width: 1024px) 70vw, 100vw"
+      formats={['avif', 'webp']}
+      quality={60}
+      loading="eager"
+      fetchpriority="high"
+      class="size-full object-cover object-[60%_30%]"
+    />
+    <div class="absolute inset-0 bg-linear-to-t from-bg via-bg/30 to-bg/10 lg:bg-linear-to-r lg:from-bg lg:via-bg/50 lg:to-bg/5" aria-hidden="true"></div>
+  </div>
+
+  <div class="container-site relative pt-72 pb-10 lg:pt-28 lg:pb-14 xl:pt-32">
+    <p class="label flex items-center gap-2.5 text-muted">
+      <Activity size={14} class="text-accent" aria-hidden="true" />
+      {h.eyebrow}
+    </p>
+    <h1 id="hero-title" class="mt-5 text-[clamp(4.75rem,14.5vw,12.5rem)] leading-[0.84]">
+      {h.titleTop}<br />
+      {h.titleBottom} <span class="text-accent">{h.titleAccent}</span>
+    </h1>
+    <PulseLine draw class="mt-4 mb-6 h-11 w-full max-w-[47.5rem] lg:mt-5 lg:mb-7 lg:h-[4.375rem]" />
+    <p class="max-w-md text-base leading-relaxed text-fg/85 lg:text-lg">{h.lead}</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-9">
+      <Button href={freeClassCta.href} arrow>{h.primary}</Button>
+      <Button href="/schedule" variant="ghost">{h.secondary}</Button>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-10 lg:mt-16 lg:flex-row lg:items-end lg:justify-between">
+      <dl class="grid grid-cols-3 gap-6 sm:flex sm:gap-14">
+        {
+          h.stats.map((s) => (
+            <div>
+              <dt class="sr-only">{s.label}</dt>
+              <dd class="numeric text-[2.75rem] leading-none lg:text-[3.5rem]">{s.value}</dd>
+              <dd class="mt-1 text-xs text-muted lg:text-sm">{s.label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <a
+        href="/schedule"
+        class="group block border-t-[3px] border-accent bg-bg p-5 transition-colors hover:bg-surface lg:w-[22rem] lg:p-6"
+        data-next-class
+        data-sessions={JSON.stringify(lite)}
+      >
+        <p class="label text-muted"><span data-next-when>Next class · Monday</span></p>
+        <p class="mt-2.5 font-heading text-[2.5rem] leading-none uppercase">
+          <span data-next-time>{first.start}</span> · <span data-next-name>{name(first.class)}</span>
+        </p>
+        <p class="mt-2 text-sm text-muted">
+          with <span data-next-coach>{coach(first.trainer)}</span> · <span data-next-spots>{spotsLabel(first)}</span>
+        </p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Show the real next class from the weekly schedule (Lisbon time)
+  const card = document.querySelector<HTMLElement>('[data-next-class]');
+  if (card?.dataset.sessions) {
+    type S = { d: string; t: string; c: string; r: string; l: string };
+    const list: S[] = JSON.parse(card.dataset.sessions);
+    const keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Lisbon',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(new Date());
+    const wd = parts.find((p) => p.type === 'weekday')?.value.slice(0, 3).toLowerCase() ?? 'mon';
+    const now = `${parts.find((p) => p.type === 'hour')?.value}:${parts.find((p) => p.type === 'minute')?.value}`;
+    const today = keys.indexOf(wd);
+
+    for (let i = 0; i < 7; i++) {
+      const idx = (today + i) % 7;
+      const day = list.filter((s) => s.d === keys[idx] && (i > 0 || s.t > now)).sort((a, b) => a.t.localeCompare(b.t));
+      if (day.length) {
+        const s = day[0];
+        const when = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : names[idx];
+        const set = (sel: string, v: string) => {
+          const el = card.querySelector(sel);
+          if (el) el.textContent = v;
+        };
+        set('[data-next-when]', `Next class · ${when}`);
+        set('[data-next-time]', s.t);
+        set('[data-next-name]', s.c);
+        set('[data-next-coach]', s.r);
+        set('[data-next-spots]', s.l);
+        break;
+      }
+    }
+  }
+</script>

@@ -1,0 +1,280 @@
+---
+/**
+ * Weekly schedule: 7-column board on desktop, day tabs + list on mobile.
+ * Filters by class and coach run in the browser; "Sign up" opens a Netlify form in a dialog.
+ */
+import { CalendarDays, Info, X, CircleCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import SessionCard from '../components/ui/SessionCard.astro';
+import Button from '../components/ui/Button.astro';
+import NetlifyForm from '../components/forms/NetlifyForm.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import { days, sessions, sessionsByDay } from '../data/schedule';
+import { classes } from '../data/classes';
+import { trainers } from '../data/trainers';
+import { schedulePage as p } from '../data/pages';
+import { breadcrumbSchema } from '../lib/schema';
+
+const schema = [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Schedule', path: '/schedule' }])];
+
+// Data for the sign-up dialog
+const lite = Object.fromEntries(
+  sessions.map((s) => [
+    s.id,
+    {
+      label: `${classes.find((c) => c.slug === s.class)?.name} · ${days.find((d) => d.key === s.day)?.long} ${s.start}`,
+      coach: trainers.find((t) => t.slug === s.trainer)?.name,
+      full: s.booked >= s.capacity,
+    },
+  ]),
+);
+
+const chip =
+  'min-h-11 shrink-0 border border-line px-4 text-xs font-semibold tracking-[0.08em] uppercase text-muted transition-colors hover:border-fg hover:text-fg aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg';
+---
+
+<BaseLayout
+  title="Weekly Class Schedule"
+  description="Pulse Studio weekly timetable in Bairro Alto, Lisbon: strength, HIIT, boxing, yoga, mobility and conditioning from 06:30. Filter by class or coach and sign up."
+  schema={schema}
+>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} intro={p.intro}>
+    <CalendarDays slot="icon" />
+  </PageHeader>
+
+  <section class="section-y !pt-10 lg:!pt-14" aria-label="Schedule" data-schedule>
+    <div class="container-site">
+      <!-- Filters -->
+      <div class="grid gap-5 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-x-8">
+        <p class="label text-muted" id="f-class">{p.filters.classLabel}</p>
+        <div class="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" role="group" aria-labelledby="f-class">
+          <button type="button" class={chip} data-filter="class" data-value="all" aria-pressed="true">{p.filters.all}</button>
+          {classes.map((c) => <button type="button" class={chip} data-filter="class" data-value={c.slug} aria-pressed="false">{c.name}</button>)}
+        </div>
+        <p class="label text-muted" id="f-coach">{p.filters.trainerLabel}</p>
+        <div class="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" role="group" aria-labelledby="f-coach">
+          <button type="button" class={chip} data-filter="trainer" data-value="all" aria-pressed="true">{p.filters.all}</button>
+          {trainers.map((t) => <button type="button" class={chip} data-filter="trainer" data-value={t.slug} aria-pressed="false">{t.name}</button>)}
+        </div>
+      </div>
+      <p class="mt-4 text-sm text-muted" aria-live="polite" data-count></p>
+
+      <!-- Desktop: full week board -->
+      <div class="mt-8 hidden gap-1 lg:grid lg:grid-cols-7">
+        {
+          days.map((d) => (
+            <div id={`day-${d.key}`} class="flex flex-col gap-1">
+              <h2 class="border-b-[3px] border-line pb-2.5 font-heading text-[1.75rem] leading-none text-muted uppercase" data-day-head={d.key}>
+                {d.long}
+              </h2>
+              <ul class="flex flex-col gap-1">
+                {sessionsByDay(d.key).map((s) => (
+                  <li data-session data-class={s.class} data-trainer={s.trainer}>
+                    <SessionCard session={s} asButton compact />
+                  </li>
+                ))}
+              </ul>
+              <p class="hidden bg-surface/50 p-4 text-xs text-muted" data-empty>No classes</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Mobile: day tabs + list -->
+      <div class="mt-8 lg:hidden" data-tabs>
+        <div role="tablist" aria-label="Day of the week" class="-mx-5 flex overflow-x-auto px-5 [scrollbar-width:none]">
+          {
+            days.map((d, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`m-tab-${d.key}`}
+                aria-controls={`m-panel-${d.key}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-day={d.key}
+                class="min-h-12 shrink-0 grow border-b-[3px] border-line px-3.5 font-heading text-[1.75rem] leading-none text-muted uppercase transition-colors aria-selected:border-accent aria-selected:text-fg"
+              >
+                {d.short}
+              </button>
+            ))
+          }
+        </div>
+        {
+          days.map((d, i) => (
+            <div role="tabpanel" id={`m-panel-${d.key}`} aria-labelledby={`m-tab-${d.key}`} hidden={i !== 0} class="mt-1">
+              <h2 class="sr-only">{d.long}</h2>
+              <ul class="grid gap-1 sm:grid-cols-2">
+                {sessionsByDay(d.key).map((s) => (
+                  <li data-session data-class={s.class} data-trainer={s.trainer}>
+                    <SessionCard session={s} asButton />
+                  </li>
+                ))}
+              </ul>
+              <p class="hidden bg-surface p-6 text-sm text-muted" data-empty>{p.empty}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="mt-8 flex items-start gap-2.5 text-sm text-muted">
+        <Info size={16} class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+        {p.note}
+      </p>
+    </div>
+  </section>
+
+  <!-- Sign-up dialog -->
+  <dialog
+    id="signup-dialog"
+    class="m-auto w-[calc(100%-2.5rem)] max-w-lg border-t-[3px] border-accent bg-surface p-0 text-fg"
+    aria-labelledby="signup-title"
+    data-sessions={JSON.stringify(lite)}
+  >
+    <div class="p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="label text-muted" data-signup-coach></p>
+          <h2 id="signup-title" class="mt-2 text-[2.5rem] leading-[0.95]">{p.signup.title}</h2>
+          <p class="mt-1 font-heading text-2xl text-accent uppercase" data-signup-label></p>
+        </div>
+        <button type="button" class="grid size-11 shrink-0 place-items-center border border-line hover:border-fg" data-close aria-label="Close">
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+
+      <NetlifyForm name="class-signup" ajax success="signup-success" class="mt-6 grid gap-4">
+        <input type="hidden" name="session" data-signup-session />
+        <input type="hidden" name="class" data-signup-class />
+        <p class="text-sm text-muted">{p.signup.text}</p>
+        <div>
+          <label for="su-name" class="label text-muted">Your name</label>
+          <input id="su-name" name="name" type="text" required autocomplete="name" class="field mt-2" />
+        </div>
+        <div>
+          <label for="su-phone" class="label text-muted">Phone (WhatsApp)</label>
+          <input id="su-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="+351 9__ ___ ___" class="field mt-2" />
+        </div>
+        <p class="text-sm text-fg" role="alert" data-form-error hidden>Something went wrong. Please try again or call us on +351 912 448 307.</p>
+        <Button type="submit" arrow class="mt-2 w-full" data-signup-submit>{p.signup.submit}</Button>
+      </NetlifyForm>
+
+      <div id="signup-success" class="mt-6" tabindex="-1" hidden>
+        <CircleCheck size={40} class="text-accent" aria-hidden="true" />
+        <p class="mt-4 font-heading text-5xl leading-none uppercase">Spot held.</p>
+        <p class="mt-3 text-muted">We’ll confirm on WhatsApp within the hour. See you on the floor.</p>
+        <Button variant="ghost" class="mt-6" data-close>Back to the schedule</Button>
+      </div>
+    </div>
+  </dialog>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  import { enhanceForms } from '../scripts/netlify-form';
+
+  const root = document.querySelector<HTMLElement>('[data-schedule]');
+  if (root) {
+    const state = { class: 'all', trainer: 'all' };
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const count = root.querySelector<HTMLElement>('[data-count]');
+
+    const apply = () => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(state[c.dataset.filter as 'class' | 'trainer'] === c.dataset.value)));
+      root.querySelectorAll<HTMLElement>('[data-session]').forEach((el) => {
+        const ok = (state.class === 'all' || el.dataset.class === state.class) && (state.trainer === 'all' || el.dataset.trainer === state.trainer);
+        el.hidden = !ok;
+      });
+      // Empty state per day column / panel
+      root.querySelectorAll<HTMLElement>('[data-empty]').forEach((empty) => {
+        const list = empty.previousElementSibling;
+        const any = list ? [...list.children].some((li) => !(li as HTMLElement).hidden) : true;
+        empty.classList.toggle('hidden', any);
+      });
+      const visible = root.querySelectorAll('.lg\\:grid [data-session]:not([hidden])').length;
+      if (count) count.textContent = state.class === 'all' && state.trainer === 'all' ? `${visible} classes this week` : `${visible} matching classes this week`;
+      const url = new URL(location.href);
+      ['class', 'trainer'].forEach((k) => {
+        const v = state[k as 'class' | 'trainer'];
+        if (v === 'all') url.searchParams.delete(k);
+        else url.searchParams.set(k, v);
+      });
+      history.replaceState(null, '', url);
+    };
+
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        state[c.dataset.filter as 'class' | 'trainer'] = c.dataset.value ?? 'all';
+        apply();
+      }),
+    );
+
+    // Pre-select from ?class= / ?trainer=
+    const params = new URLSearchParams(location.search);
+    (['class', 'trainer'] as const).forEach((k) => {
+      const v = params.get(k);
+      if (v && chips.some((c) => c.dataset.filter === k && c.dataset.value === v)) state[k] = v;
+    });
+    apply();
+
+    // Mobile tabs
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length], true);
+        if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+      });
+    });
+    const hashDay = location.hash.replace('#day-', '');
+    const wd = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', weekday: 'short' }).format(new Date()).slice(0, 3).toLowerCase();
+    const start = tabs.find((t) => t.dataset.day === hashDay) ?? tabs.find((t) => t.dataset.day === wd);
+    if (start) select(start);
+    root.querySelectorAll<HTMLElement>('[data-day-head]').forEach((h) => {
+      if (h.dataset.dayHead === wd) h.classList.add('!border-accent', '!text-fg');
+    });
+  }
+
+  // Sign-up dialog
+  const dialog = document.getElementById('signup-dialog') as HTMLDialogElement | null;
+  if (dialog) {
+    const data: Record<string, { label: string; coach: string; full: boolean }> = JSON.parse(dialog.dataset.sessions ?? '{}');
+    const form = dialog.querySelector('form');
+    const success = document.getElementById('signup-success');
+    const q = <T extends HTMLElement>(s: string) => dialog.querySelector<T>(s);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-signup]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.signup ?? '';
+        const s = data[id];
+        if (!s || !form) return;
+        form.hidden = false;
+        form.reset();
+        if (success) success.hidden = true;
+        q<HTMLInputElement>('[data-signup-session]')!.value = id;
+        q<HTMLInputElement>('[data-signup-class]')!.value = s.label;
+        q('[data-signup-label]')!.textContent = s.label;
+        q('[data-signup-coach]')!.textContent = `${s.full ? 'Waitlist · ' : ''}with ${s.coach}`;
+        dialog.showModal();
+      }),
+    );
+    dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+
+  enhanceForms();
+</script>

@@ -1,0 +1,25 @@
+---
+/** The brand heartbeat line. `draw` animates it once on load. */
+interface Props {
+  class?: string;
+  draw?: boolean;
+}
+
+const { class: className = '', draw = false } = Astro.props;
+---
+
+<svg
+  class:list={['block text-accent', draw && 'pulse-draw', className]}
+  viewBox="0 0 760 70"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <path
+    d="M0 40h300l18-30 22 56 20-46 14 20h386"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="3"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
+  />
+</svg>

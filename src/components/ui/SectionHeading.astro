@@ -1,0 +1,52 @@
+---
+/**
+ * Section head: icon + eyebrow label, big Bebas title, intro on the right, optional link.
+ * Pass an icon through the "icon" slot.
+ */
+import { ArrowRight } from '@lucide/astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  link?: { label: string; href: string };
+  tone?: 'dark' | 'light';
+  /** Heading level: h1 on inner pages, h2 in sections */
+  as?: 'h1' | 'h2';
+  class?: string;
+  /** id for aria-labelledby */
+  id?: string;
+}
+
+const { eyebrow, title, intro, link, tone = 'dark', as: Heading = 'h2', class: className = '', id } = Astro.props;
+const muted = tone === 'dark' ? 'text-muted' : 'text-ink-muted';
+---
+
+<div class:list={['flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16', className]} data-reveal>
+  <div>
+    <p class:list={['label flex items-center gap-2.5', muted]}>
+      <span class="text-accent [&>svg]:size-3.5" aria-hidden="true"><slot name="icon" /></span>
+      {eyebrow}
+    </p>
+    <Heading id={id} class="mt-4 max-w-[14ch] text-[clamp(3rem,7vw,6.5rem)] leading-[0.88]">{title}</Heading>
+  </div>
+  {
+    (intro || link) && (
+      <div class="max-w-sm lg:pb-2">
+        {intro && <p class:list={['leading-relaxed', muted]}>{intro}</p>}
+        {link && (
+          <a
+            href={link.href}
+            class:list={[
+              'group/link mt-5 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.08em] transition-colors',
+              tone === 'dark' ? 'text-fg hover:text-accent' : 'text-ink underline-offset-4 hover:underline',
+            ]}
+          >
+            {link.label}
+            <ArrowRight size={16} class="transition-transform group-hover/link:translate-x-1" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    )
+  }
+</div>

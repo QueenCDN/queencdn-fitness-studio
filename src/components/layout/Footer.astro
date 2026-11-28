@@ -1,0 +1,86 @@
+---
+/**
+ * Footer: brand + socials, visit, hours, contact, quick links, giant wordmark, legal line.
+ */
+import { MapPin, Clock, Phone } from '@lucide/astro';
+import Logo from '../ui/Logo.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
+import { site } from '../../config/site';
+import { navigation, freeClassCta } from '../../config/navigation';
+import { contactsPage, footer } from '../../data/pages';
+
+const year = new Date().getFullYear();
+const b = site.business;
+const links = [...navigation, freeClassCta];
+---
+
+<footer class="overflow-hidden border-t border-line pt-16 lg:pt-20">
+  <div class="container-site">
+    <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <Logo />
+        <p class="mt-5 max-w-xs text-sm leading-relaxed text-muted">{footer.tagline}</p>
+        <SocialLinks class="mt-6" />
+      </div>
+
+      <div>
+        <h2 class="label flex items-center gap-2 font-body text-fg">
+          <MapPin size={14} class="text-accent" aria-hidden="true" />Visit
+        </h2>
+        <address class="mt-4 text-sm leading-7 text-muted not-italic">
+          {b.address.street}<br />
+          {b.address.postalCode} {b.address.city}<br />
+          Bairro Alto
+        </address>
+      </div>
+
+      <div>
+        <h2 class="label flex items-center gap-2 font-body text-fg">
+          <Clock size={14} class="text-accent" aria-hidden="true" />{contactsPage.hoursTitle}
+        </h2>
+        <dl class="mt-4 space-y-1 text-sm leading-6">
+          {
+            contactsPage.hours.map((h) => (
+              <div class="flex justify-between gap-4 sm:block">
+                <dt class="text-muted">{h.days}</dt>
+                <dd class="numeric text-lg text-fg">{h.time}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div>
+        <h2 class="label flex items-center gap-2 font-body text-fg">
+          <Phone size={14} class="text-accent" aria-hidden="true" />Talk to us
+        </h2>
+        <ul class="mt-4 space-y-1 text-sm leading-7">
+          <li><a href={`tel:${b.phone.replace(/\s/g, '')}`} class="text-fg hover:text-accent">{b.phone}</a></li>
+          <li><a href={`mailto:${b.email}`} class="text-muted hover:text-accent">{b.email}</a></li>
+        </ul>
+        <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href} class="text-muted transition-colors hover:text-fg">
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="font-heading mt-14 text-[21vw] leading-[0.8] whitespace-nowrap text-surface uppercase select-none before:content-[attr(data-word)] lg:text-[18rem]"
+      data-word="Pulse Studio"
+      aria-hidden="true"
+    ></div>
+
+    <div class="flex flex-col gap-2 border-t border-line py-6 text-xs text-muted md:flex-row md:justify-between">
+      <p>© {year} {site.name}. {footer.disclaimer}</p>
+      <p>Made in Lisbon · Prices in EUR, VAT included</p>
+    </div>
+  </div>
+</footer>

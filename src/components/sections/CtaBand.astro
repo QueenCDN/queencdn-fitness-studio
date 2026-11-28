@@ -1,0 +1,37 @@
+---
+/** Full-bleed "First class is free" band over a boxing photo. Used on several pages. */
+import { Picture } from 'astro:assets';
+import { Activity } from '@lucide/astro';
+import Button from '../ui/Button.astro';
+import PulseLine from '../ui/PulseLine.astro';
+import ctaImg from '../../assets/photos/cta-boxer.jpg';
+import { home } from '../../data/pages';
+import { freeClassCta } from '../../config/navigation';
+
+const c = home.cta;
+---
+
+<section class="relative overflow-hidden" aria-labelledby="cta-title">
+  <Picture
+    src={ctaImg}
+    alt=""
+    widths={[640, 1024, 1600]}
+    sizes="100vw"
+    formats={['avif', 'webp']}
+    quality={55}
+    class="absolute inset-0 size-full -scale-x-100 object-cover object-[25%_30%]"
+  />
+  <div class="absolute inset-0 bg-linear-to-r from-bg via-bg/85 to-bg/30" aria-hidden="true"></div>
+
+  <div class="container-site relative py-20 lg:py-32" data-reveal>
+    <p class="label flex items-center gap-2.5 text-muted">
+      <Activity size={14} class="text-accent" aria-hidden="true" />{c.eyebrow}
+    </p>
+    <h2 id="cta-title" class="mt-5 text-[clamp(4.5rem,12vw,9.5rem)] leading-[0.85]">
+      {c.titleTop}<br /><span class="text-accent">{c.titleAccent}</span>
+    </h2>
+    <PulseLine class="mt-5 h-9 w-full max-w-sm" />
+    <p class="mt-6 max-w-md leading-relaxed text-fg/85">{c.text}</p>
+    <Button href={freeClassCta.href} arrow class="mt-8">{c.button}</Button>
+  </div>
+</section>

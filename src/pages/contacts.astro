@@ -1,0 +1,128 @@
+---
+/** Contacts: address, map, hours, phone, messengers and directions. */
+import { MapPin, Clock, Phone, Mail, MessageCircle, Navigation, TrainFront, TramFront, Bike, ArrowUpRight } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import Button from '../components/ui/Button.astro';
+import SocialLinks from '../components/ui/SocialLinks.astro';
+import { site } from '../config/site';
+import { freeClassCta } from '../config/navigation';
+import { contactsPage as p } from '../data/pages';
+import interior from '../assets/photos/studio-wall.jpg';
+import { breadcrumbSchema } from '../lib/schema';
+
+const schema = [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contacts', path: '/contacts' }])];
+const b = site.business;
+const tel = b.phone.replace(/\s/g, '');
+const { lat, lng } = b.geo;
+const bbox = [lng - 0.006, lat - 0.0035, lng + 0.006, lat + 0.0035].join(',');
+const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+const mapLink = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+const icons = { 'train-front': TrainFront, 'tram-front': TramFront, bike: Bike } as const;
+---
+
+<BaseLayout
+  title="Contacts & Directions"
+  description="Find Pulse Studio at Rua da Rosa 212, Bairro Alto, Lisbon. Opening hours, phone, WhatsApp, map and how to get here by metro, funicular or bike."
+  schema={schema}
+>
+  <PageHeader eyebrow={p.eyebrow} title={p.title} intro={p.intro} image={interior} imageAlt="Equipment wall at Pulse Studio with kettlebells, rings and resistance bands" imagePosition="50% 50%">
+    <MapPin slot="icon" />
+  </PageHeader>
+
+  <section class="section-y" aria-label="Studio details">
+    <div class="container-site grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div class="grid content-start gap-10">
+        <div data-reveal>
+          <h2 class="label flex items-center gap-2 font-body text-muted"><MapPin size={14} class="text-accent" aria-hidden="true" />Address</h2>
+          <address class="mt-4 font-heading text-[2.75rem] leading-[0.95] uppercase not-italic">
+            {b.address.street}<br />
+            {b.address.postalCode} {b.address.city}
+          </address>
+          <p class="mt-2 text-sm text-muted">Bairro Alto · look for the orange door</p>
+          <a
+            href={mapLink}
+            target="_blank"
+            rel="noopener"
+            class="group/l mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold tracking-[0.08em] uppercase hover:text-accent"
+          >
+            <Navigation size={16} aria-hidden="true" />Open in maps
+            <ArrowUpRight size={16} class="transition-transform group-hover/l:-translate-y-0.5 group-hover/l:translate-x-0.5" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" data-reveal>
+          <div>
+            <h2 class="label flex items-center gap-2 font-body text-muted"><Clock size={14} class="text-accent" aria-hidden="true" />{p.hoursTitle}</h2>
+            <dl class="mt-4 divide-y divide-line border-y border-line">
+              {
+                p.hours.map((h) => (
+                  <div class="flex items-baseline justify-between gap-4 py-3">
+                    <dt class="text-sm text-muted">{h.days}</dt>
+                    <dd class="numeric text-2xl leading-none">{h.time}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          <div>
+            <h2 class="label flex items-center gap-2 font-body text-muted"><Phone size={14} class="text-accent" aria-hidden="true" />Talk to us</h2>
+            <ul class="mt-4 space-y-3">
+              <li>
+                <a href={`tel:${tel}`} class="numeric text-[2rem] leading-none hover:text-accent">{b.phone}</a>
+              </li>
+              <li>
+                <a href={`mailto:${b.email}`} class="inline-flex items-center gap-2 text-sm hover:text-accent">
+                  <Mail size={16} class="text-muted" aria-hidden="true" />{b.email}
+                </a>
+              </li>
+              <li>
+                <a href={site.social.whatsapp} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm hover:text-accent">
+                  <MessageCircle size={16} class="text-muted" aria-hidden="true" />WhatsApp · replies within the hour
+                </a>
+              </li>
+            </ul>
+            <h3 class="label mt-7 font-body text-muted">{p.messengers}</h3>
+            <SocialLinks class="mt-3" />
+          </div>
+        </div>
+
+        <div data-reveal>
+          <h2 class="label font-body text-muted">Getting here</h2>
+          <ul class="mt-4 grid gap-px border border-line bg-line">
+            {
+              p.directions.map((d) => {
+                const Icon = icons[d.icon as keyof typeof icons];
+                return (
+                  <li class="flex gap-4 bg-bg p-4">
+                    <Icon size={22} class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                    <div>
+                      <h3 class="font-heading text-2xl leading-none uppercase">{d.title}</h3>
+                      <p class="mt-1 text-sm text-muted">{d.text}</p>
+                    </div>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start" data-reveal>
+        <div class="relative aspect-[4/3] overflow-hidden border border-line bg-surface lg:aspect-[5/6]">
+          <iframe
+            title={p.mapLabel}
+            src={mapSrc}
+            loading="lazy"
+            class="absolute inset-0 size-full border-0 grayscale invert-[0.92] hue-rotate-180 contrast-[0.9]"
+            referrerpolicy="no-referrer"></iframe>
+        </div>
+        <div class="flex flex-col gap-4 border-t-[3px] border-accent bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="font-heading text-3xl leading-none uppercase">First class is free</p>
+          <Button href={freeClassCta.href} arrow>Book it</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

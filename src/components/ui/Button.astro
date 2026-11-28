@@ -1,0 +1,42 @@
+---
+/**
+ * Square uppercase button / link.
+ * primary: orange fill, Night text. ghost: Chalk outline on dark. ink: Night fill (for light sections).
+ */
+import { ArrowRight } from '@lucide/astro';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'ghost' | 'ink';
+  size?: 'md' | 'sm';
+  arrow?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, variant = 'primary', size = 'md', arrow = false, type = 'button', class: className = '', ...rest } = Astro.props;
+
+const classes = [
+  'group/btn inline-flex items-center justify-center gap-2.5 font-body font-bold uppercase tracking-[0.08em] transition-colors duration-200',
+  size === 'md' ? 'min-h-14 px-6 text-sm' : 'min-h-11 px-4 text-xs',
+  variant === 'primary' && 'bg-accent text-bg hover:bg-fg',
+  variant === 'ghost' && 'border border-fg/50 text-fg hover:border-fg hover:bg-fg hover:text-bg',
+  variant === 'ink' && 'bg-ink text-fg hover:bg-accent hover:text-bg',
+  className,
+];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...rest}>
+      <slot />
+      {arrow && <ArrowRight size={16} stroke-width={2.4} class="transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true" />}
+    </a>
+  ) : (
+    <button type={type} class:list={classes} {...rest}>
+      <slot />
+      {arrow && <ArrowRight size={16} stroke-width={2.4} class="transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true" />}
+    </button>
+  )
+}

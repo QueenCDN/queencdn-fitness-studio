@@ -1,0 +1,68 @@
+---
+/** One class on the schedule board: time, class, coach, intensity, spots and "Sign up". */
+import { ArrowRight } from '@lucide/astro';
+import IntensityBars from './IntensityBars.astro';
+import { getClass } from '../../data/classes';
+import { getTrainer } from '../../data/trainers';
+import { rooms, spotsLabel, spotsLeft, type Session } from '../../data/schedule';
+
+interface Props {
+  session: Session;
+  /** Where "Sign up" goes */
+  href?: string;
+  /** Render "Sign up" as a button (schedule page opens the form) */
+  asButton?: boolean;
+  /** Narrow cells for the 7-column week board */
+  compact?: boolean;
+  class?: string;
+}
+
+const { session: s, href = `/schedule?class=${s.class}#day-${s.day}`, asButton = false, compact = false, class: className = '' } = Astro.props;
+const cls = getClass(s.class);
+const coach = getTrainer(s.trainer);
+const full = spotsLeft(s) === 0;
+const few = !full && spotsLeft(s) <= 3;
+const label = full ? 'Join waitlist' : 'Sign up';
+---
+
+<article class:list={['group flex h-full flex-col gap-1.5 bg-surface ', compact ? 'p-3.5' : 'p-5', ' outline-1 -outline-offset-1 outline-transparent transition-[outline-color] hover:outline-fg/25', className]}>
+  <div class="flex items-start justify-between gap-3">
+    <p class:list={['numeric leading-none', compact ? 'text-[1.75rem]' : 'text-4xl']}>{s.start}</p>
+    <IntensityBars level={cls.intensity} class="mt-1" />
+  </div>
+  <h3 class="mt-2 font-body text-sm font-bold tracking-[0.04em]">{cls.name}</h3>
+  <p class:list={['text-muted', compact ? 'text-xs' : 'text-sm']}>
+    {coach.name}{compact ? <br /> : ' · '}{rooms[s.room]}
+  </p>
+  <div class:list={['mt-auto flex justify-between pt-4', compact ? 'flex-col items-start gap-0' : 'items-center gap-3']}>
+    <span class:list={['text-xs', few ? 'font-semibold text-fg' : 'text-muted']}>{spotsLabel(s)}</span>
+    {
+      asButton ? (
+        <button
+          type="button"
+          data-signup={s.id}
+          class:list={[
+            'inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] transition-colors',
+            full ? 'text-muted hover:text-fg' : 'text-accent hover:text-fg',
+          ]}
+          aria-label={`${label}: ${cls.name}, ${s.start} with ${coach.name}`}
+        >
+          {label}
+          <ArrowRight size={14} aria-hidden="true" />
+        </button>
+      ) : (
+        <a
+          href={href}
+          class:list={[
+            'inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] transition-colors',
+            full ? 'text-muted hover:text-fg' : 'text-accent hover:text-fg',
+          ]}
+          aria-label={`${label}: ${cls.name}, ${s.start} with ${coach.name}`}
+        >
+          {label}
+          <ArrowRight size={14} aria-hidden="true" />
+        </a>
+      )
+    }
+  </div>
+</article>
